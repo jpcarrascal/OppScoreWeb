@@ -1402,7 +1402,7 @@
                         hint.textContent = "Claude answers below, using your own Claude plan. Only the scores are sent, not the individual responses.";
                         return;
                     }
-                    hint.textContent = "These buttons copy a prompt with your scores, ready to paste into Claude. Individual responses are not included. ";
+                    hint.textContent = "These buttons copy a prompt with your scores, ready to paste into " + (inArtifact ? "Claude" : "your AI assistant of choice") + ". Individual responses are not included. ";
                     if (inArtifact) {
                         hint.append("To get answers on this page instead, duplicate this artifact into your own Claude account.");
                     } else {
