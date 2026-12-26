@@ -1517,15 +1517,16 @@
                     const context = aiContext(aiScores);
                     if (!askClaude) {
                         const prompt = context + "\n\nMy request: " + request;
+                        const pasteInto = inArtifact ? "a new chat at claude.ai" : "your AI assistant of choice";
                         try {
                             await copyText(prompt);
                             answer.style.display = "none";
-                            status.textContent = "Prompt copied! Paste it into a new chat at claude.ai.";
+                            status.textContent = "Prompt copied! Paste it into " + pasteInto + ".";
                         } catch (error) {
                             answer.classList.remove("formatted");
                             answer.textContent = prompt;
                             answer.style.display = "block";
-                            status.textContent = "Copying is blocked here. Select the text below, copy it, and paste it into a new chat at claude.ai.";
+                            status.textContent = "Copying is blocked here. Select the text below, copy it, and paste it into " + pasteInto + ".";
                         }
                         return;
                     }
