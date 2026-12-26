@@ -381,11 +381,11 @@
                 <h3>Understand your results</h3>
                 <p id="ai-hint"></p>
                 <div class="input-buttons">
-                    <button id="ai-interpret">Interpretation and next steps</button>
+                    <button id="ai-interpret">Copy prompt for interpretation and next steps</button>
                 </div>
                 <div class="input-buttons">
                     <input type="text" id="ai-question" placeholder="Or ask your own question about these results" aria-label="Question about these results">
-                    <button id="ai-ask">Ask</button>
+                    <button id="ai-ask">Copy prompt</button>
                 </div>
                 <p id="ai-status" role="status"></p>
                 <button id="ai-stop" style="display: none;">Stop</button>
@@ -696,6 +696,18 @@
                 // Claude artifacts block normal downloads, so there we use Claude's own
                 // download feature. It is null for viewers who cannot use it.
                 var inArtifact = Boolean(window.claude && window.claude.use);
+
+                // Google Analytics, only outside Claude (artifacts cannot contact it)
+                if (!inArtifact) {
+                    const tag = document.createElement("script");
+                    tag.async = true;
+                    tag.src = "https://www.googletagmanager.com/gtag/js?id=UA-15242862-11";
+                    document.head.append(tag);
+                    window.dataLayer = window.dataLayer || [];
+                    window.gtag = function() { dataLayer.push(arguments); };
+                    gtag('js', new Date());
+                    gtag('config', 'UA-15242862-11');
+                }
                 var claudeDownloads = null;
                 if (inArtifact) {
                     window.claude.use("downloads").then(d => { claudeDownloads = d; }).catch(() => {});
@@ -1381,11 +1393,26 @@
                 const aiAnswers = new Map(); // Answers already given, so repeated prompts are not sent again
                 const aiElement = name => document.getElementById("ai-" + name);
 
+                // Say what the buttons do here: answer on the page, or copy a prompt
                 function updateAIHint() {
-                    aiElement("hint").textContent = askClaude
-                        ? "Claude answers below, using your own Claude plan. Only the scores are sent, not the individual responses."
-                        : "These buttons copy a prompt with your scores, ready to paste into Claude. Individual responses are not included."
-                            + (inArtifact ? " To get answers on this page instead, duplicate this artifact into your own Claude account." : "");
+                    const hint = aiElement("hint");
+                    aiElement("interpret").textContent = askClaude ? "Interpretation and next steps" : "Copy prompt for interpretation and next steps";
+                    aiElement("ask").textContent = askClaude ? "Ask" : "Copy prompt";
+                    if (askClaude) {
+                        hint.textContent = "Claude answers below, using your own Claude plan. Only the scores are sent, not the individual responses.";
+                        return;
+                    }
+                    hint.textContent = "These buttons copy a prompt with your scores, ready to paste into Claude. Individual responses are not included. ";
+                    if (inArtifact) {
+                        hint.append("To get answers on this page instead, duplicate this artifact into your own Claude account.");
+                    } else {
+                        const link = document.createElement("a");
+                        link.href = "https://claude.ai/artifact/2vKWLRCDumh6eosQuHX4ej";
+                        link.target = "_blank";
+                        link.rel = "noopener";
+                        link.textContent = "Claude version";
+                        hint.append("To get answers on the page instead, open the ", link, " and duplicate it into your own Claude account.");
+                    }
                 }
                 updateAIHint();
                 if (inArtifact) {
